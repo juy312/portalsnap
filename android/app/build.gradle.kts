@@ -18,7 +18,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "net.sgransoft.portalsnap"
+        applicationId = "net.juy312.portalsnap.plus"
         // Portal tops out at API 29 (gen 2) and gen 1 is API 28.
         minSdk = 28
         targetSdk = 29
