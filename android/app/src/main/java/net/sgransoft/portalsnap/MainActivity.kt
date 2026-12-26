@@ -179,7 +179,12 @@ class MainActivity : Activity() {
         syncAmbience()
         captures.uploadPending()
     }
-
+    override fun onConfigurationChanged(
+        newConfig: android.content.res.Configuration
+    ) {
+        super.onConfigurationChanged(newConfig)
+        applyRotation()
+    }
     override fun onPause() {
         resumed = false
         cancelCountdown()
