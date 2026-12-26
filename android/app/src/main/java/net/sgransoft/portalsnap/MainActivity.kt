@@ -477,7 +477,36 @@ class MainActivity : Activity() {
         }).apply { visibility = View.GONE }
         root.addView(pair, lp(MATCH, MATCH))
 
-        setContentView(root)
+        
+val jeelizButton = android.widget.Button(this).apply {
+    text = "Jeeliz Filters"
+    isAllCaps = false
+    setTextColor(Color.WHITE)
+    setBackgroundColor(Color.rgb(35, 100, 180))
+    setOnClickListener {
+        startActivity(
+            android.content.Intent(
+                this@MainActivity,
+                JeelizActivity::class.java
+            )
+        )
+    }
+}
+
+root.addView(
+    jeelizButton,
+    FrameLayout.LayoutParams(
+        dp(160),
+        dp(48),
+        Gravity.TOP or Gravity.END
+    ).apply {
+        topMargin = dp(12)
+        rightMargin = dp(12)
+    }
+)
+
+setContentView(root)
+
     }
 
     private fun chip(f: Filter?, emoji: String, name: String): LinearLayout {
