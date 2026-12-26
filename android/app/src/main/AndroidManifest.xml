@@ -16,7 +16,7 @@
     <!-- Cleartext allowed: a home server on the LAN is a normal place for the album to live.
          Legacy storage: the gen 2 Portal is Android 10, which would otherwise scope file access. -->
     <application
-        android:label="PortalSnap"
+        android:label="PortalSnap Plus"
         android:icon="@mipmap/ic_launcher"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
@@ -35,5 +35,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+    android:name="net.sgransoft.portalsnap.JeelizActivity"
+    android:exported="false"
+    android:hardwareAccelerated="true"
+    android:screenOrientation="fullSensor" />
     </application>
 </manifest>
