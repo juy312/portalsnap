@@ -486,7 +486,12 @@ class Compositor(private val tracker: Tracker, private val painter: Painter) {
         st.updateTexImage()
         st.getTransformMatrix(camMatrix)
         readCameraTransform()
-        val (cx, cy) = cover(FRAME_W, FRAME_H)
+                val portrait = rotation % 180 != 0
+        val (cx, cy) = if (portrait) {
+            Pair(1f, 1f)
+        } else {
+            cover(FRAME_W, FRAME_H)
+        }
         GlMatrix.setIdentityM(user, 0)
         GlMatrix.translateM(user, 0, 0.5f, 0.5f, 0f)
         GlMatrix.rotateM(user, 0, rotation.toFloat(), 0f, 0f, 1f)
@@ -502,7 +507,15 @@ class Compositor(private val tracker: Tracker, private val painter: Painter) {
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, camTex)
         GLES20.glUniform1i(pOes.u("uTexture"), 0)
-        pOes.drawQuad(Program.IDENTITY, texM)
+                if (portrait) {
+            GLES20.glClearColor(0f, 0f, 0f, 1f)
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+            GlMatrix.setIdentityM(posM, 0)
+            GlMatrix.scaleM(posM, 0, 0.31640625f, 1f, 1f)
+            pOes.drawQuad(posM, texM)
+        } else {
+            pOes.drawQuad(Program.IDENTITY, texM)
+        }
     }
 
     // The camera service tags front-camera buffers with a transform: the sensor's quarter
@@ -850,11 +863,10 @@ class Compositor(private val tracker: Tracker, private val painter: Painter) {
         // 5% on a gen 1). Captures keep the whole frame, so a photo holds a touch more than the
         // preview did, never less. Contain left a black strip down each side, and the gear's dark
         // circle half-vanished into the right-hand one.
-                val s = if (winH > winW) {
-            val (cx, cy) = cover(FRAME_W, FRAME_H)
+                        val s = if (rotation % 180 != 0) {
             minOf(
-                winW.toFloat() / (FRAME_W * cy),
-                winH.toFloat() / (FRAME_H * cx)
+                winW.toFloat() / (FRAME_W * 0.31640625f),
+                winH.toFloat() / FRAME_H
             )
         } else {
             max(winW.toFloat() / FRAME_W, winH.toFloat() / FRAME_H)
@@ -881,6 +893,7 @@ class Compositor(private val tracker: Tracker, private val painter: Painter) {
         out.read(buf)
         val w = out.w
         val h = out.h
+        val portrait = rotation % 180 != 0
         jpegs.execute {
             val bytes = try {
                 val raw = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -889,7 +902,16 @@ class Compositor(private val tracker: Tracker, private val painter: Painter) {
                 val upright = Bitmap.createBitmap(raw, 0, 0, w, h, GfxMatrix().apply { preScale(1f, -1f) }, false)
                 raw.recycle()
                 ByteArrayOutputStream().use { os ->
+                                    if (portrait) {
+                    val cropW = (h * 9f / 16f).toInt()
+                    val cropped = Bitmap.createBitmap(
+                        upright, (w - cropW) / 2, 0, cropW, h
+                    )
+                    cropped.compress(Bitmap.CompressFormat.JPEG, quality, os)
+                    cropped.recycle()
+                } else {
                     upright.compress(Bitmap.CompressFormat.JPEG, quality, os)
+                }
                     upright.recycle()
                     os.toByteArray()
                 }
