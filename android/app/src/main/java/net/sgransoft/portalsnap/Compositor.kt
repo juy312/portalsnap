@@ -850,7 +850,15 @@ class Compositor(private val tracker: Tracker, private val painter: Painter) {
         // 5% on a gen 1). Captures keep the whole frame, so a photo holds a touch more than the
         // preview did, never less. Contain left a black strip down each side, and the gear's dark
         // circle half-vanished into the right-hand one.
-        val s = max(winW.toFloat() / FRAME_W, winH.toFloat() / FRAME_H)
+                val s = if (winH > winW) {
+            val (cx, cy) = cover(FRAME_W, FRAME_H)
+            minOf(
+                winW.toFloat() / (FRAME_W * cy),
+                winH.toFloat() / (FRAME_H * cx)
+            )
+        } else {
+            max(winW.toFloat() / FRAME_W, winH.toFloat() / FRAME_H)
+        }
         val vw = (FRAME_W * s).toInt()
         val vh = (FRAME_H * s).toInt()
         GLES20.glViewport((winW - vw) / 2, (winH - vh) / 2, vw, vh)
