@@ -460,6 +460,33 @@ class MainActivity : Activity() {
             isHorizontalScrollBarEnabled = false
             addView(strip)
         }, LinearLayout.LayoutParams(0, WRAP, 1f))
+        val jeelizButton = label("✨\nJEELIZ\nAR Filters", 22f, bold = true).apply {
+    gravity = Gravity.CENTER
+    includeFontPadding = false
+    setTextColor(Color.WHITE)
+    background = rounded(
+        Color.rgb(112, 65, 205),
+        dp(22).toFloat()
+    )
+    setOnClickListener {
+        if (recorder == null && !overlayUp()) {
+            cancelCountdown()
+            startActivity(
+                Intent(
+                    this@MainActivity,
+                    JeelizActivity::class.java
+                )
+            )
+        }
+    }
+}
+
+bar.addView(
+    jeelizButton,
+    LinearLayout.LayoutParams(dp(150), dp(96)).apply {
+        leftMargin = dp(12)
+    }
+)
         album = bigButton("🖼️", Palette.BIG_ALT, 0xFF6B7290.toInt()).apply { setOnClickListener { openAlbum() } }
         record = bigButton("🎥", Palette.BIG_ALT).apply { setOnClickListener { if (recorder != null) stopRec() else startRec() } }
         shutter = bigButton("📸", Palette.HOT).apply { setOnClickListener { pressShutter() } }
@@ -483,32 +510,7 @@ class MainActivity : Activity() {
         root.addView(pair, lp(MATCH, MATCH))
 
         
-val jeelizButton = android.widget.Button(this).apply {
-    text = "Jeeliz Filters"
-    isAllCaps = false
-    setTextColor(Color.WHITE)
-    setBackgroundColor(Color.rgb(35, 100, 180))
-    setOnClickListener {
-        startActivity(
-            android.content.Intent(
-                this@MainActivity,
-                JeelizActivity::class.java
-            )
-        )
-    }
-}
 
-root.addView(
-    jeelizButton,
-    FrameLayout.LayoutParams(
-        dp(160),
-        dp(48),
-        Gravity.TOP or Gravity.END
-    ).apply {
-        topMargin = dp(12)
-        rightMargin = dp(12)
-    }
-)
 
 setContentView(root)
 
